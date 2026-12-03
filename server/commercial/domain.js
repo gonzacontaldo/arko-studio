@@ -46,7 +46,7 @@ export function validateRequest(input,catalogInput){
 export function validateCatalog(c){
  if(!c||c.pricingVersion!==PRICING_VERSION||!Array.isArray(c.services)||!Array.isArray(c.packs)||!Array.isArray(c.addons))throw new FlowError('Actualizá el catálogo a las nuevas reglas de precios.');
  if(c.packs.length!==3||['base','destacado','completo'].some(id=>!c.packs.some(p=>p.id===id)))throw new FlowError('El catálogo debe tener Base, Destacado y Completo.');
- if(c.services.some(row=>!Number.isSafeInteger(row.base)||row.base<1||(!Number.isSafeInteger(row.per100)||row.per100<0)))throw new FlowError('Revisá la tarifa base y el incremento por bloque de los individuales.');
+ if(c.services.some(row=>!Number.isSafeInteger(row.base)||row.base<1||(!Number.isSafeInteger(row.per100)||row.per100<0)))throw new FlowError('Revisá la tarifa base y el incremento de superficie de los individuales.');
  const ids=c.services.map(row=>row.id);if(new Set(ids).size!==ids.length||['foto','fpv','cine','reel','tour','matterport','planos'].some(id=>!ids.includes(id)))throw new FlowError('Revisá los servicios del catálogo.');
  const validPrice=row=>row&&Number.isSafeInteger(row.base)&&row.base>0&&Number.isSafeInteger(row.per100)&&row.per100>=0;
  for(const p of c.packs)if(!validPrice(p)||!Array.isArray(p.services)||['foto','planos','tour'].some(id=>!p.services.includes(id))||(p.videos||0)!==({base:0,destacado:1,completo:2})[p.id]||(p.id==='destacado'&&(!validPrice(p.variants?.fpv)||!validPrice(p.variants?.cine))))throw new FlowError('Revisá los paquetes y las variantes.');

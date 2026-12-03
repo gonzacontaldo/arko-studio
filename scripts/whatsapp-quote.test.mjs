@@ -7,8 +7,8 @@ const input={propertyType:'Casa',m2:201,zone:'Palermo, CABA',locationCategory:'c
 test('WhatsApp draft carries complete selection and pending amounts without requiring contact data',()=>{
  const q=whatsappQuote(input,catalog),url=new URL(q.url);
  assert.deepEqual(q.errors,{});assert.equal(url.origin,'https://wa.me');assert.equal(url.pathname,'/5491176498888');assert.equal(url.searchParams.get('text'),q.text);
- assert.equal(q.estimate.knownSubtotal,725000);assert.equal(q.estimate.total,null);
- for(const value of ['201 m²','Palermo, CABA','Destacado Cine','Reel para redes','Matterport (reemplaza Kuula)','12 meses','Hosting extendido pendiente','Participación del broker','725.000','25.000'])assert.ok(q.text.includes(value),value);
+ assert.equal(q.estimate.knownSubtotal,535400);assert.equal(q.estimate.total,null);
+ for(const value of ['201 m²','Palermo, CABA','Destacado Cine','Reel para redes','Matterport (reemplaza Kuula)','12 meses','Hosting extendido pendiente','Participación del broker','535.400','25.000'])assert.ok(q.text.includes(value),value);
  assert.ok(!q.text.includes('Nombre:'));assert.ok(!q.text.includes('Email:'));assert.ok(!q.text.includes('Tour Kuula'));
 });
 test('required essentials prevent an incomplete draft, without name or email fields',()=>{
@@ -21,5 +21,5 @@ test('special properties and other locations can be consulted without an invente
 });
 test('individual service increments and final CABA estimate agree in the draft',()=>{
  const q=whatsappQuote({...input,pack:'custom',services:['fpv'],videos:[],addons:[],hostingMonths:3,m2:101},catalog);
- assert.equal(q.estimate.total,175000);assert.ok(q.text.includes('Total estimado: $ 175.000'));assert.ok(!q.text.includes('Hosting solicitado'));
+ assert.equal(q.estimate.total,150250);assert.ok(q.text.includes('Total estimado: $ 150.250'));assert.ok(!q.text.includes('Hosting solicitado'));
 });

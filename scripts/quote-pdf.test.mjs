@@ -14,8 +14,9 @@ Object.assign(process.env, { COMMERCIAL_MODE: 'test', COMMERCIAL_SITE_URL: 'http
 
 test('pack and a la carte breakdowns reconcile and keep original catalog prices', () => {
   const q = quote();
-  assert.deepEqual(q.snapshot.lineItems.map(r => [r.quantity, r.unitPrice, r.total]), [[1, 375000, 375000], [2, 100000, 200000], [1, 50000, 50000], [1, 25000, 25000]]);
-  assert.equal(q.total, 650000);
+  assert.deepEqual(q.snapshot.lineItems.map(r => [r.quantity, r.unitPrice, r.total]), [[1, 345000, 345000], [1, 60000, 60000], [1, 50000, 50000], [1, 25000, 25000]]);
+  assert.match(q.snapshot.lineItems[1].description,/150 m² adicionales/);
+  assert.equal(q.total, 480000);
   for (const input of [{ m2: 100 }, { m2: 100.1 }, { pack: 'custom', m2:100, services: ['foto', 'cine'] }, { pack: 'base', videos: [], addons: [] }]) {
     const q = quote(input); assert.equal(quoteLineItems(q).reduce((sum, row) => sum + row.total, 0), q.total);
   }
@@ -48,7 +49,7 @@ test('generated PDF is readable, paginated and has a working private booking lin
 
 test('formal email replaces old verbose templates and always includes a PDF', async () => {
   const result = await prepareEmail('quote', quote(), null, { subject: 'Propuesta {nombre}', body: '{detalle} {total} {condiciones}' });
-  assert.ok(result.text.includes('adjunto')); assert.ok(!result.text.includes('650.000'));
+  assert.ok(result.text.includes('adjunto')); assert.ok(!result.text.includes('480.000'));
   assert.equal(result.attachments.length, 1); assert.equal(result.linkLabel, 'Elegir semana y reservar');
   const reminder = await prepareEmail('reminder', quote(), null, { subject: 'Recordatorio', body: 'Reservá: {enlace}' });
   assert.equal(reminder.attachments, undefined);

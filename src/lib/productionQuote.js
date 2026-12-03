@@ -1,7 +1,8 @@
 import {completeCatalog,packVariant,addonAvailable,MATTERPORT_UPGRADE,CABA_TRAVEL,HOSTING_INCLUDED,HOSTING_RENEWAL,HOSTING_EXPIRY,ADJUSTMENTS} from '../components/pricingData.js';
-import {propertyPrice,extraBlocks,requiresReview} from './propertyPricing.js';
+import {propertyPrice,additionalArea,pricePerExtraM2,requiresReview} from './propertyPricing.js';
 export const VIDEO_IDS=['fpv','cine','reel'];
 export const money=n=>n==null?'Solicitar cotización':`$ ${Math.round(n).toLocaleString('es-AR')}`;
+export const areaRateText=item=>`+ $ ${pricePerExtraM2(item).toLocaleString('es-AR')} por m² adicional.`;
 export const defaultVideos=(pack,variant='fpv',format='cine')=>pack==='completo'?['fpv',format==='reel'?'reel':'cine']:pack==='destacado'?[variant==='cine'?(format==='reel'?'reel':'cine'):'fpv']:[];
 export function selectionFor(input={}){
  const services=[...(input.services||[])],matterport=services.includes('matterport');
@@ -24,8 +25,18 @@ export function estimateProduction(input,catalogInput={}){
  const details=serviceIds.map(id=>catalog.services.find(row=>row.id===(id==='tour'&&platform==='matterport'?'matterport':id))).filter(Boolean);
  const extraVideos=custom?[]:videos.map(id=>catalog.services.find(row=>row.id===id)).filter(Boolean);
  if(validArea&&!manualProduction&&(custom?details.length:chosenPack)){
-  if(custom){productionSubtotal=details.reduce((sum,row)=>sum+propertyPrice(row,area,s.propertyType),0);for(const row of details){lineItems.push(item(`${row.name} · hasta 100 m²`,1,row.base));if(extraBlocks(area))lineItems.push(item(`${row.name} · bloque adicional iniciado de hasta 100 m²`,extraBlocks(area),row.per100));}}
-  else{productionSubtotal=propertyPrice(chosenPack,area,s.propertyType);lineItems.push(item(`${chosenPack.name} · hasta 100 m²`,1,chosenPack.base));if(extraBlocks(area))lineItems.push(item('Bloque adicional iniciado de hasta 100 m²',extraBlocks(area),chosenPack.per100));if(platform==='matterport'){productionSubtotal+=MATTERPORT_UPGRADE;lineItems.push(item('Matterport reemplaza Kuula · una vez por producción',1,MATTERPORT_UPGRADE));}}
+  const rows=custom?details:[chosenPack];
+  const prices=rows.map(row=>propertyPrice(row,area,s.propertyType));
+  if(prices.every(price=>price!=null)){
+   const extraArea=additionalArea(area).toLocaleString('es-AR');
+   rows.forEach((row,index)=>{
+    lineItems.push(item(`${row.name} · hasta 100 m²`,1,row.base));
+    const areaCharge=prices[index]-row.base;
+    if(areaCharge)lineItems.push(item(`${row.name} · ${extraArea} m² adicionales`,1,areaCharge));
+   });
+   if(!custom&&platform==='matterport')lineItems.push(item('Matterport reemplaza Kuula · una vez por producción',1,MATTERPORT_UPGRADE));
+   productionSubtotal=lineItems.reduce((sum,row)=>sum+row.total,0);
+  }
  }
  const extras=catalog.addons.filter(a=>(s.addons||[]).includes(a.name)&&addonAvailable(a,serviceIds,videos));
  if(productionSubtotal!=null){productionSubtotal+=extras.reduce((sum,a)=>sum+a.price,0);lineItems.push(...extras.map(a=>item(a.name,1,a.price)));}

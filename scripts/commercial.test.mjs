@@ -12,9 +12,9 @@ process.env.QUOTE_LINK_SECRET='test-only-secret-with-more-than-32-characters';
 process.env.COMMERCIAL_MODE='test';
 process.env.COMMERCIAL_SITE_URL='https://www.arkostudio.com.ar';
 test('server recalculates prices and snapshots against its own catalog',()=>{
- const q=validateRequest({...request,total:1},catalog);assert.equal(q.snapshot.total,550000);assert.equal(q.email,'martin@example.com');
- assert.equal(validateRequest({...request,m2:100,addons:[]},catalog).snapshot.total,400000);
- assert.equal(validateRequest({...request,m2:100.1,addons:[]},catalog).snapshot.total,500000);
+ const q=validateRequest({...request,total:1},catalog);assert.equal(q.snapshot.total,440000);assert.equal(q.email,'martin@example.com');
+ assert.equal(validateRequest({...request,m2:100,addons:[]},catalog).snapshot.total,370000);
+ assert.equal(validateRequest({...request,m2:100.1,addons:[]},catalog).snapshot.total,370040);
 });
 test('invalid emails, area, duplicated/unknown videos and extras are rejected',()=>{
  for(const patch of [{email:'a@b.com,attacker@x.com'},{m2:0},{m2:Infinity},{videos:['cine','cine']},{videos:['unknown']},{videos:['fpv']},{addons:['Inventado']},{addons:[ADDONS[0].name,ADDONS[0].name]},{pack:'fake'},{timing:'whatever'}])assert.throws(()=>validateRequest({...request,...patch},catalog));
@@ -112,7 +112,7 @@ test('quote submission does not require a production date before choosing a week
 
 test('a la carte uses catalog prices, saves property type and separates video deliverables',()=>{
  const q=validateRequest({...request,pack:'custom',propertyType:'Casa',m2:100,services:['foto','cine'],videos:[]},catalog);
- assert.equal(q.snapshot.total,375000);assert.equal(q.snapshot.propertyType,'Casa');
+ assert.equal(q.snapshot.total,360000);assert.equal(q.snapshot.propertyType,'Casa');
  assert.deepEqual(q.snapshot.services,['Fotografía HDR']);assert.deepEqual(q.snapshot.videos,['Video cinematográfico']);
  for(const services of [[],['fake'],['foto','foto']])assert.throws(()=>validateRequest({...request,pack:'custom',services},catalog));
  assert.throws(()=>validateRequest({...request,pack:'custom',services:['foto'],addons:[ADDONS[0].name]},catalog));
@@ -131,8 +131,8 @@ test('reservation links preserve private tokens across new popup and legacy emai
 test('new catalog revision replaces legacy prices and retains plans and tours',async()=>{
  const {completeCatalog}=await import('../src/components/pricingData.js');
  const restored=completeCatalog({services:[{...SERVICES[0],base:190000}],packs:[{...PACKS[0],base:220000,services:['foto']}],addons:[]});
- assert.equal(restored.services.find(s=>s.id==='foto').base,125000);
- assert.equal(restored.packs[0].base,225000);
+ assert.equal(restored.services.find(s=>s.id==='foto').base,110000);
+ assert.equal(restored.packs[0].base,210000);
  assert.ok(restored.services.some(s=>s.id==='planos'));
  assert.ok(restored.services.some(s=>s.id==='tour'));
  assert.ok(restored.packs.every(p=>p.services.includes('planos')&&p.services.includes('tour')));
@@ -140,7 +140,7 @@ test('new catalog revision replaces legacy prices and retains plans and tours',a
 
 test('Matterport replaces Kuula in Base without requiring video',()=>{
  const base=validateRequest({...request,pack:'base',m2:100,videos:[],tourPlatform:'matterport',addons:[]},catalog);
- assert.ok(base.snapshot.services.includes('Planos 2D'));assert.ok(base.snapshot.services.includes('Tour Matterport'));assert.ok(!base.snapshot.services.includes('Tour Kuula'));assert.equal(base.snapshot.total,325000);
+ assert.ok(base.snapshot.services.includes('Planos 2D'));assert.ok(base.snapshot.services.includes('Tour Matterport'));assert.ok(!base.snapshot.services.includes('Tour Kuula'));assert.equal(base.snapshot.total,310000);
  const custom=validateRequest({...request,pack:'custom',m2:100,services:['tour','planos'],tourPlatform:'matterport',addons:[]},catalog);assert.equal(custom.snapshot.total,235000);
  assert.throws(()=>validateRequest({...request,addons:['Tour en Matterport']},catalog));
 });

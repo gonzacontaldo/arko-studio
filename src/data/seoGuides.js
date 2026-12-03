@@ -36,7 +36,7 @@ export const seoGuides={
   ],
   questions:[
    ['¿Qué contenido conviene para publicar una propiedad?','Depende del objetivo. Las fotos presentan los ambientes; los planos explican distribución; el video aporta movimiento; el tour permite explorar. No necesitás elegir todo: contanos qué inmueble es y dónde lo vas a publicar para acordar la selección.'],
-   ['¿Cómo cambia el presupuesto según los metros cuadrados?','Los precios se calculan por cada bloque adicional iniciado de 100 m² de superficie a relevar. Cada servicio y paquete tiene su incremento. Lotes, campos, complejos y producciones especiales requieren evaluar el alcance; la superficie del terreno no equivale automáticamente a superficie interior.'],
+   ['¿Cómo cambia el presupuesto según los metros cuadrados?','El precio base cubre hasta 100 m² de superficie a relevar. A partir de los 100 m² se aplica la tarifa por cada m² adicional del servicio o paquete elegido. Lotes, campos, complejos y producciones especiales requieren evaluar el alcance; la superficie del terreno no equivale automáticamente a superficie interior.'],
    ['¿Se puede coordinar todo en una misma producción?','Coordinamos los servicios elegidos al preparar la propuesta. El tiempo y los accesos necesarios dependen del inmueble y del alcance. La edición y elaboración de los archivos se hacen después de la captura.'],
    ['¿Trabajan en CABA y Zona Norte?','Sí. Coordinamos producciones en CABA y Zona Norte de Buenos Aires. El traslado a CABA desde Béccar se suma una vez por producción; para otras zonas se confirma según ubicación.'],
   ],
