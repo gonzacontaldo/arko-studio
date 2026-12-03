@@ -8,14 +8,14 @@ import {savedQuoteSummary} from '../src/lib/quotePresentation.js';
 const catalog=completeCatalog();
 const choices=[['base','fpv'],['destacado','fpv'],['destacado','cine'],['completo','cine']];
 const rows={
- 100:[210000,310000,345000,435000],
- 101:[210250,310400,345400,435500],
- 150:[222500,330000,365000,460000],
- 200:[235000,350000,385000,485000],
- 201:[235250,350400,385400,485500],
- 300:[260000,390000,425000,535000],
- 400:[285000,430000,465000,585000],
- 500:[310000,470000,505000,635000],
+ 100:[175000,275000,310000,375000],
+ 101:[175250,275400,310400,375500],
+ 150:[187500,295000,330000,400000],
+ 200:[200000,315000,350000,425000],
+ 201:[200250,315400,350400,425500],
+ 300:[225000,355000,390000,475000],
+ 400:[250000,395000,430000,525000],
+ 500:[275000,435000,470000,575000],
 };
 const selection=(pack,variant,m2=100)=>({pack,variant,m2,propertyType:'Casa',videos:defaultVideos(pack,variant),tourPlatform:'kuula',hostingMonths:3});
 for(const [m2,prices] of Object.entries(rows))test(`approved pack prices at ${m2} m²`,()=>{
@@ -49,19 +49,19 @@ test('individual services charge $250 for each m² above 100 and reconcile with 
 test('extended hosting preserves a known subtotal but never implies a final total',()=>{
  for(const hostingMonths of [6,12])for(const tourPlatform of ['kuula','matterport']){
   const e=estimateProduction({...selection('base','fpv'),hostingMonths,tourPlatform,locationCategory:'caba'},catalog);
-  assert.equal(e.total,null);assert.equal(e.knownSubtotal,210000+(tourPlatform==='matterport'?75000:0)+25000);
+  assert.equal(e.total,null);assert.equal(e.knownSubtotal,175000+(tourPlatform==='matterport'?75000:0)+25000);
   assert.ok(quoteSummary(e).some(line=>line.includes(`${hostingMonths} meses`)&&line.includes('pendiente')));
  }
 });
 test('special properties and unspecified logistics require a quote',()=>{
  for(const propertyType of ['Lote / terreno','Campo / establecimiento rural','Complejo de departamentos / oficinas','Galpón / nave industrial / hangar','Otra propiedad']){const e=estimateProduction({...selection('base','fpv',500),propertyType},catalog);assert.equal(e.productionSubtotal,null);assert.equal(e.total,null);}
- const e=estimateProduction({...selection('base','fpv'),locationCategory:'other'},catalog);assert.equal(e.total,null);assert.equal(e.knownSubtotal,210000);
+ const e=estimateProduction({...selection('base','fpv'),locationCategory:'other'},catalog);assert.equal(e.total,null);assert.equal(e.knownSubtotal,175000);
 });
 test('cine and reel are separate deliverables and unsupported combinations require a quote',()=>{
  const e=estimateProduction({pack:'custom',services:['cine','reel'],m2:100,propertyType:'Casa'},catalog);assert.equal(e.total,null);assert.equal(e.productionSubtotal,null);
  const input={name:'Test',email:'qa@example.com',zone:'CABA',locationCategory:'caba',propertyType:'Casa',m2:100,pack:'completo',videos:['cine','reel']};
  assert.throws(()=>validateRequest(input,catalog));
- assert.equal(validateRequest({...input,videos:['fpv','reel']},catalog).snapshot.total,460000);
+ assert.equal(validateRequest({...input,videos:['fpv','reel']},catalog).snapshot.total,400000);
 });
 test('the server snapshot, estimator and generated summary agree without trusting a client price',()=>{
  for(const [pack,variant] of choices){const input={...selection(pack,variant,201),name:'Test',email:'qa@example.com',zone:'CABA',locationCategory:'caba',tourPlatform:'matterport',hostingMonths:12,total:1};const e=estimateProduction(input,catalog),q=validateRequest(input,catalog);assert.equal(q.snapshot.total,null);assert.equal(q.snapshot.knownSubtotal,e.knownSubtotal);assert.deepEqual(q.snapshot.summary,quoteSummary(e));assert.ok(savedQuoteSummary({...q,total:null}).some(line=>line.includes('12 meses')));assert.ok(!savedQuoteSummary({...q,total:null}).some(line=>line.includes('$ 0')));}
@@ -70,12 +70,31 @@ test('previous catalogs receive the approved bases and area scale while keeping 
  for(const pricingVersion of [undefined,2,3]){
   const saved={pricingVersion,services:[{id:'foto',base:125000,per100:50000}],packs:[{id:'base',base:225000,per100:75000}],addons:[{name:'Fotos aéreas',price:55000},{name:'Tour en Matterport',price:200000}]};
   const updated=completeCatalog(saved);
-  assert.equal(updated.pricingVersion,4);
+  assert.equal(updated.pricingVersion,5);
   assert.deepEqual(updated.services,SERVICES);
   assert.deepEqual(updated.packs,PACKS);
   assert.equal(updated.addons.find(a=>a.name==='Fotos aéreas').price,55000);
   assert.ok(!updated.addons.some(a=>a.name==='Tour en Matterport'));
  }
+});
+
+test('version 4 updates initial pack prices without resetting individual prices or area rates',()=>{
+ const saved={
+  ...catalog,
+  pricingVersion:4,
+  services:catalog.services.map(row=>row.id==='foto'?{...row,base:111000,per100:26000}:row),
+  packs:[
+   {id:'base',base:210000,per100:25500},
+   {id:'destacado',base:310000,variants:{fpv:{base:310000,per100:41000},cine:{base:345000,per100:42000}}},
+   {id:'completo',base:435000},
+  ],
+ };
+ const updated=completeCatalog(saved);
+ assert.deepEqual(updated.services,saved.services);
+ assert.equal(estimateProduction(selection('base','fpv',101),updated).productionSubtotal,175255);
+ assert.equal(estimateProduction(selection('destacado','fpv',101),updated).productionSubtotal,275410);
+ assert.equal(estimateProduction(selection('destacado','cine',101),updated).productionSubtotal,310420);
+ assert.equal(estimateProduction(selection('completo','cine',101),updated).productionSubtotal,375500);
 });
 
 test('current catalog preserves admin edits and rounds the proportional charge once',()=>{
