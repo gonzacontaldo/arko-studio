@@ -12,7 +12,7 @@ process.env.QUOTE_LINK_SECRET='test-only-secret-with-more-than-32-characters';
 process.env.COMMERCIAL_MODE='test';
 process.env.COMMERCIAL_SITE_URL='https://www.arkostudio.com.ar';
 test('server recalculates prices and snapshots against its own catalog',()=>{
- const q=validateRequest({...request,total:1},catalog);assert.equal(q.snapshot.total,405000);assert.equal(q.email,'martin@example.com');
+ const q=validateRequest({...request,total:1},catalog);assert.equal(q.snapshot.total,385000);assert.equal(q.email,'martin@example.com');
  assert.equal(validateRequest({...request,m2:100,addons:[]},catalog).snapshot.total,335000);
  assert.equal(validateRequest({...request,m2:100.1,addons:[]},catalog).snapshot.total,335040);
 });
@@ -112,7 +112,7 @@ test('quote submission does not require a production date before choosing a week
 
 test('a la carte uses catalog prices, saves property type and separates video deliverables',()=>{
  const q=validateRequest({...request,pack:'custom',propertyType:'Casa',m2:100,services:['foto','cine'],videos:[]},catalog);
- assert.equal(q.snapshot.total,360000);assert.equal(q.snapshot.propertyType,'Casa');
+ assert.equal(q.snapshot.total,340000);assert.equal(q.snapshot.propertyType,'Casa');
  assert.deepEqual(q.snapshot.services,['Fotografía HDR']);assert.deepEqual(q.snapshot.videos,['Video cinematográfico']);
  for(const services of [[],['fake'],['foto','foto']])assert.throws(()=>validateRequest({...request,pack:'custom',services},catalog));
  assert.throws(()=>validateRequest({...request,pack:'custom',services:['foto'],addons:[ADDONS[0].name]},catalog));

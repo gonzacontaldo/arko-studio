@@ -40,7 +40,7 @@ export const services = {
     heroImage: '/portfolio-web/Lote/Foto1.jpg',
     benefits: ['Contexto de la ubicación', 'Escala del lote y exteriores', 'Integración con foto y video'],
     h1: 'Drone inmobiliario para propiedades y desarrollos',
-    intro: 'Sumá contexto y otra perspectiva a tu producción de fotografía o video por $50.000 adicionales por servicio. Las tomas aéreas se coordinan como extra y su viabilidad se evalúa según la ubicación. FPV sin este adicional.',
+    intro: 'Sumá contexto y otra perspectiva a tu producción de fotografía o video. Las tomas aéreas se coordinan como extra y su viabilidad se evalúa según la ubicación. FPV sin este adicional.',
     sections: [
       ['Cuándo aporta una toma aérea', 'Es especialmente útil para casas con jardín, lotes, barrios, complejos y desarrollos donde la ubicación y el entorno forman parte de la propuesta.'],
       ['Fotografía y video', 'Integramos material aéreo con la producción visual de la propiedad para construir una presentación completa y coherente.'],

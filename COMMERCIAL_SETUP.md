@@ -161,10 +161,11 @@ Ejecutar `supabase/12_admin_notifications.sql` después de la migración 11. Cad
 
 ## Política comercial de precios (revisión de diciembre de 2026)
 
-`src/components/pricingData.js` define el catálogo vigente (`pricingVersion: 5`), compatibilidad de extras, mejora a Matterport y traslado a CABA. `src/lib/productionQuote.js` calcula la misma estimación para las tarjetas, el formulario y la validación del servidor. La revisión actualiza los precios de entrada de los paquetes. Los catálogos de la versión 4 conservan las tarifas individuales y sus incrementos por superficie. El administrador recibe el catálogo normalizado y guarda la versión vigente al actualizar sus precios.
+`src/components/pricingData.js` define el catálogo vigente (`pricingVersion: 6`), compatibilidad de extras, mejora a Matterport y traslado a CABA. `src/lib/productionQuote.js` calcula la misma estimación para las tarjetas, el formulario y la validación del servidor. Los catálogos de la versión 4 conservan las tarifas individuales y sus incrementos por superficie. El administrador recibe el catálogo normalizado y guarda la versión vigente al actualizar sus precios.
 
 - Individuales: el precio base cubre hasta 100 m². Cada m² adicional suma $250. Los catálogos anteriores a la versión 4 reciben los nuevos precios base e incrementos.
 - Paquetes hasta 100 m²: Base $175.000, Destacado FPV $275.000, Destacado Cine $310.000 y Completo $375.000. Cada m² adicional suma $250 en Base, $400 en ambas variantes de Destacado y $500 en Completo. Cine y Completo permiten elegir un solo formato cinematográfico/reel.
+- Extras de fotografía y video: transición día a noche, participación del broker inmobiliario, fotos aéreas y tomas aéreas en video cuestan $30.000 cada uno. Los catálogos anteriores a la versión 6 reciben estos importes.
 - Matterport reemplaza Kuula por un adicional único de producción, independiente del video y la superficie. CABA suma un único traslado. Otros destinos requieren confirmar el traslado.
 - Hosting de 6 o 12 meses, inmuebles especiales y combinaciones a medida quedan en revisión. Se conserva el subtotal conocido, pero no se emite como total final ni habilita una reserva automática. Se usa el circuito existente de presupuestos manuales; no se requieren cambios de esquema para esta revisión.
 - Los presupuestos anteriores conservan su snapshot e importe acordados: no se recalculan con el catálogo nuevo. Los PDFs se emiten a partir del desglose guardado, luego de completar los conceptos pendientes.

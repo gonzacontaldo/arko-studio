@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {completeCatalog,PACKS,SERVICES,MATTERPORT_UPGRADE,CABA_TRAVEL} from '../src/components/pricingData.js';
+import {completeCatalog,PACKS,SERVICES,ADDONS,MATTERPORT_UPGRADE,CABA_TRAVEL} from '../src/components/pricingData.js';
 import {estimateProduction,defaultVideos,quoteSummary} from '../src/lib/productionQuote.js';
 import {propertyPrice} from '../src/lib/propertyPricing.js';
 import {validateRequest} from '../server/commercial/domain.js';
@@ -66,15 +66,14 @@ test('cine and reel are separate deliverables and unsupported combinations requi
 test('the server snapshot, estimator and generated summary agree without trusting a client price',()=>{
  for(const [pack,variant] of choices){const input={...selection(pack,variant,201),name:'Test',email:'qa@example.com',zone:'CABA',locationCategory:'caba',tourPlatform:'matterport',hostingMonths:12,total:1};const e=estimateProduction(input,catalog),q=validateRequest(input,catalog);assert.equal(q.snapshot.total,null);assert.equal(q.snapshot.knownSubtotal,e.knownSubtotal);assert.deepEqual(q.snapshot.summary,quoteSummary(e));assert.ok(savedQuoteSummary({...q,total:null}).some(line=>line.includes('12 meses')));assert.ok(!savedQuoteSummary({...q,total:null}).some(line=>line.includes('$ 0')));}
 });
-test('previous catalogs receive the approved bases and area scale while keeping compatible addon prices',()=>{
+test('older catalogs receive the approved base prices, area scale and extras',()=>{
  for(const pricingVersion of [undefined,2,3]){
   const saved={pricingVersion,services:[{id:'foto',base:125000,per100:50000}],packs:[{id:'base',base:225000,per100:75000}],addons:[{name:'Fotos aéreas',price:55000},{name:'Tour en Matterport',price:200000}]};
   const updated=completeCatalog(saved);
-  assert.equal(updated.pricingVersion,5);
+  assert.equal(updated.pricingVersion,6);
   assert.deepEqual(updated.services,SERVICES);
   assert.deepEqual(updated.packs,PACKS);
-  assert.equal(updated.addons.find(a=>a.name==='Fotos aéreas').price,55000);
-  assert.ok(!updated.addons.some(a=>a.name==='Tour en Matterport'));
+  assert.deepEqual(updated.addons,ADDONS);
  }
 });
 
@@ -97,14 +96,35 @@ test('version 4 updates initial pack prices without resetting individual prices 
  assert.equal(estimateProduction(selection('completo','cine',101),updated).productionSubtotal,375500);
 });
 
+test('version 5 replaces the old extras while preserving saved service and pack prices',()=>{
+ const saved={
+  ...catalog,
+  pricingVersion:5,
+  services:catalog.services.map(row=>row.id==='foto'?{...row,base:111000}:row),
+  packs:catalog.packs.map(row=>row.id==='base'?{...row,base:176000}:row),
+  addons:[...ADDONS.map(row=>({...row,price:50000})),{name:'Sesión al atardecer',price:50000}],
+ };
+ const updated=completeCatalog(saved);
+ assert.deepEqual(updated.services,saved.services);
+ assert.deepEqual(updated.packs,saved.packs);
+ assert.equal(updated.addons.length,4);
+ assert.ok(updated.addons.every(addon=>addon.price===30000));
+ assert.ok(!updated.addons.some(addon=>addon.name==='Sesión al atardecer'));
+ const request={...selection('destacado','cine'),name:'Test',email:'qa@example.com',zone:'CABA',locationCategory:'caba'};
+ assert.throws(()=>validateRequest({...request,addons:['Sesión al atardecer']},saved),/adicionales compatibles/);
+ assert.equal(validateRequest({...request,addons:['Fotos aéreas','Tomas aéreas en video']},saved).snapshot.total,395000);
+});
+
 test('current catalog preserves admin edits and rounds the proportional charge once',()=>{
  const saved={
   ...catalog,
   services:catalog.services.map(row=>row.id==='foto'?{...row,base:111000,per100:25550}:row),
   packs:catalog.packs.map(row=>row.id==='base'?{...row,base:211000,per100:27500}:row),
+  addons:catalog.addons.map(row=>row.name==='Fotos aéreas'?{...row,price:35000}:row),
  };
  const custom=estimateProduction({pack:'custom',services:['foto'],m2:101,propertyType:'Casa'},saved);
  assert.equal(custom.productionSubtotal,111256);
  assert.equal(custom.lineItems[1].total,256);
  assert.equal(estimateProduction(selection('base','fpv',101),saved).productionSubtotal,211275);
+ assert.equal(estimateProduction({...selection('base','fpv',101),addons:['Fotos aéreas']},saved).productionSubtotal,246275);
 });

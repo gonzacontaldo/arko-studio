@@ -23,9 +23,10 @@ const steps=[
   ['Selección y edición','El material aéreo se integra a la producción.','Seleccionamos y editamos las fotografías para acompañar la galería. En cinematográficos y reels, las tomas aéreas se incorporan al montaje con una terminación de color coherente con el resto del video.','Selección · color · continuidad'],
   ['Entrega','Una presentación con más contexto.','Recibís las fotos dentro de la entrega fotográfica o las tomas integradas en el video final. La cantidad se define por lo que necesita la propiedad, sin un número fijo de imágenes o clips. Confirmamos el plazo al coordinar la producción.','Fotos editadas · video final'],
 ];
+const priceQuestion='¿Cuánto cuesta el adicional?';
 const questions=[
   ['¿Se pueden contratar las tomas aéreas solas?','Las ofrecemos únicamente como un adicional de fotografía o video. Se coordinan junto con la producción principal.'],
-  ['¿Cuánto cuesta el adicional?','Sumar fotos aéreas a una producción fotográfica cuesta $50.000. Sumar tomas aéreas a un video cinematográfico o reel cuesta $50.000. Son adicionales por servicio; si los contratás para fotografía y video, se suman $100.000. El FPV no lleva este adicional.'],
+  [priceQuestion],
   ['¿Cuántas fotos o tomas incluye?','Realizamos y seleccionamos las que consideremos necesarias para mostrar la propiedad y su entorno según el alcance acordado. No ofrecemos una cantidad fija.'],
   ['¿Entregan los clips aéreos por separado?','En el servicio de video, las tomas aéreas se entregan integradas en la edición final. La propuesta no contempla la entrega de clips sueltos ni material crudo.'],
   ['¿Qué diferencia hay con un recorrido FPV?','Las tomas aéreas aportan perspectivas de la propiedad y su entorno dentro de una producción de fotos o video. El FPV es un formato de video centrado en recorrer y conectar espacios. Usamos DJI Avata 360 para ambos; lo que cambia es la planificación y el resultado buscado.'],
@@ -52,7 +53,7 @@ function AerialProcess(){
 export default function AerialPage(){
  const config=useCommercialConfig(),catalog=completeCatalog(config.catalog);
  const photoExtra=catalog.addons.find(a=>a.name==='Fotos aéreas').price,videoExtra=catalog.addons.find(a=>a.name==='Tomas aéreas en video').price;
- const pageQuestions=questions.map(([q,a])=>[q,q==='¿Cuánto cuesta el adicional?'?`Sumar fotos aéreas cuesta ${money(photoExtra)} y sumar tomas a un cinematográfico o reel cuesta ${money(videoExtra)}. Se aplican por servicio; si contratás ambos, se suman ${money(photoExtra+videoExtra)}. FPV no lleva este adicional.`:a]);
+ const pageQuestions=questions.map(([q,a])=>[q,q===priceQuestion?`Sumar fotos aéreas cuesta ${money(photoExtra)} y sumar tomas a un cinematográfico o reel cuesta ${money(videoExtra)}. Si contratás ambos, se suman ${money(photoExtra+videoExtra)}. FPV no lleva este adicional.`:a]);
 
   const media=useServiceMedia('drone-inmobiliario');
   const example={id:'aerial',name:'Video con tomas aéreas',project:media.videoProject,videoId:media.exampleVideo,poster:media.videoPoster,ratio:'9:16'};
